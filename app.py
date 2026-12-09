@@ -60,6 +60,7 @@ def open_door(name, n):
             t["found"][n] = DOORS[n]
             return "letter", DOORS[n]
         t["coal"] += 1
+        t["last_coal"] = n
         t["freeze_until"] = time.time() + FREEZE_SECONDS
         return "coal", None
 
@@ -78,21 +79,33 @@ def try_word(name, raw):
 
 
 # ---------------------------------------------------------------- styling
-if view == "board":
-    st.markdown('<style>[data-testid="stMainBlockContainer"],.block-container{max-width:1400px!important;padding-left:2.5rem!important;padding-right:2.5rem!important}</style>',
-                unsafe_allow_html=True)
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&family=Caveat:wght@700&display=swap');
 html, body, .stApp, .stApp p, .stApp label, .stApp button, .stApp input {font-family:'Lexend',sans-serif}
-.stApp{background-color:#0b2a1c;background-image:radial-gradient(circle,#ffffff 1.5px,transparent 2px),radial-gradient(circle,#ffffffaa 1px,transparent 1.5px);background-size:90px 90px,55px 55px;background-position:0 0,30px 40px}
+.stApp{background-color:#0b2a1c;background-image:radial-gradient(circle,#ffffff 3px,transparent 4px),radial-gradient(circle,#ffffffcc 2px,transparent 3px),radial-gradient(circle,#ffffff88 1.2px,transparent 2px);
+background-size:260px 260px,150px 150px,80px 80px;animation:snow 14s linear infinite}
+@keyframes snow{from{background-position:0 0,40px 30px,20px 50px}to{background-position:130px 260px,-35px 330px,20px 290px}}
+.lights{display:flex;justify-content:space-between;border-top:2px solid #ffffff66;margin:0 0 12px;padding:0 8px}
+.lights i{width:12px;height:17px;border-radius:50% 50% 50% 50%/38% 38% 62% 62%;background:var(--b);margin-top:3px;box-shadow:0 0 12px var(--b);animation:twinkle 1.8s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.35;box-shadow:none}}
+.st-key-doors{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px!important}
+@media (min-width:640px){.st-key-doors{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.st-key-doors>div{width:auto!important;min-width:0}
+.st-key-doors button{aspect-ratio:1/.92;min-height:0;border-radius:14px;border:3px solid #ffffff66!important;background:var(--c)!important;color:#fff!important;position:relative;
+box-shadow:inset 0 0 0 5px #0000001f,0 5px 0 #00000066;transition:transform .15s}
+.st-key-doors button p{font-size:clamp(24px,6.4vw,40px)!important;font-weight:800!important;line-height:1}
+.st-key-doors button:hover:not(:disabled){transform:scale(1.06);border-color:#fcd34d!important}
+.st-key-doors button:focus-visible{outline:4px solid #fcd34d;outline-offset:2px}
+.st-key-doors button::after{content:"";position:absolute;right:6px;top:50%;width:7px;height:7px;border-radius:50%;background:#fcd34d;margin-top:-3px;box-shadow:0 1px 0 #00000066}
+.st-key-doors button:disabled{opacity:.5}
+@keyframes pop{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.stApp,.lights i,.st-key-doors button{animation:none!important;transition:none!important}}
 header[data-testid="stHeader"]{background:transparent}
 [data-testid="stMarkdownContainer"],[data-testid="stMarkdownContainer"] *{font-family:'Lexend',sans-serif}
 [data-testid="stMarkdownContainer"] .kicker{font-family:'Caveat',cursive}
 [data-testid="stMainBlockContainer"],.block-container{padding-top:2.2rem!important;padding-bottom:2rem!important}
-[data-testid="stHorizontalBlock"]{flex-wrap:nowrap!important;gap:8px!important}
-[data-testid="stColumn"],[data-testid="column"]{min-width:0!important;flex:1 1 0!important}
-.stButton button{min-height:58px;font-size:22px;font-weight:800;border-radius:12px;width:100%}
+.stButton button{min-height:52px;font-weight:800;border-radius:12px}
 .kicker{font-family:'Caveat',cursive;font-size:30px;color:#fcd34d;line-height:1}
 .stApp p.big{font-size:40px;font-weight:800;line-height:1.1;margin:0;color:#f8fafc}
 .bb{width:42px;height:42px;border-radius:50%;border:3px solid #ffffff66;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#14532d;flex:none}
@@ -116,6 +129,50 @@ header[data-testid="stHeader"]{background:transparent}
 """, unsafe_allow_html=True)
 
 
+ELF = """<svg viewBox="0 0 150 150" width="104" height="104" role="img" aria-label="An sìthiche crosta leis an iuchair" class="elf">
+<g class="elfbody">
+<path d="M46 150 Q46 108 75 108 Q104 108 104 150 Z" fill="#15803d" stroke="#052e16" stroke-width="3"/>
+<path d="M52 114 l8 9 7-9 8 9 8-9 7 9 8-9" fill="none" stroke="#dc2626" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M33 74 L6 58 L34 92 Z" fill="#f2c9a0" stroke="#052e16" stroke-width="3" stroke-linejoin="round"/>
+<path d="M117 74 L144 58 L116 92 Z" fill="#f2c9a0" stroke="#052e16" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="75" cy="80" r="34" fill="#f8d9b6" stroke="#052e16" stroke-width="3"/>
+<path d="M38 66 Q60 10 122 22 Q104 34 112 66 Q75 50 38 66 Z" fill="#16a34a" stroke="#052e16" stroke-width="3" stroke-linejoin="round"/>
+<path d="M37 68 Q75 50 113 68" fill="none" stroke="#dc2626" stroke-width="9" stroke-linecap="round"/>
+<circle cx="124" cy="22" r="7" fill="#fcd34d" stroke="#052e16" stroke-width="3"/>
+<path d="M52 72 l16 6 M98 72 l-16 6" stroke="#052e16" stroke-width="4" stroke-linecap="round"/>
+<circle cx="62" cy="84" r="4.5" fill="#052e16"/><circle cx="88" cy="84" r="4.5" fill="#052e16"/>
+<circle cx="52" cy="95" r="6" fill="#fca5a5" opacity=".8"/><circle cx="98" cy="95" r="6" fill="#fca5a5" opacity=".8"/>
+<path d="M60 98 Q78 112 94 94" fill="none" stroke="#052e16" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M90 92 l6 4" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g class="elfkey">
+<circle cx="126" cy="112" r="9" fill="#f8d9b6" stroke="#052e16" stroke-width="3"/>
+<g fill="none" stroke="#fcd34d" stroke-width="6" stroke-linecap="round"><circle cx="126" cy="128" r="7"/><path d="M126 135 v14 M126 143 h7 M126 149 h5"/></g>
+</g></svg>"""
+
+SNOW_CSS = """<style>
+[data-testid="stMainBlockContainer"],.block-container{max-width:1400px!important;padding:1.1rem 2.5rem 1rem!important}
+.hdr{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
+.elfbox{display:flex;align-items:center;gap:6px}
+.bubble{background:#fff;color:#14532d;border-radius:18px;padding:10px 18px;font-size:22px;font-weight:700;position:relative;margin-right:10px}
+.bubble::after{content:"";position:absolute;right:-12px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:14px solid #fff;border-right:0}
+.elf{flex:none;overflow:visible}
+.elf .elfbody{transform-origin:75px 150px;animation:elfsway 2.4s ease-in-out infinite}
+.elf .elfkey{transform-origin:126px 112px;animation:keyswing 1.2s ease-in-out infinite}
+.elfbox.lost .elfbody{animation:elfshake .5s ease-in-out infinite}
+@keyframes elfsway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes keyswing{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}
+@keyframes elfshake{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.elf .elfbody,.elf .elfkey{animation:none!important}}
+</style>"""
+
+
+BULBS = ["#ef4444", "#fcd34d", "#22c55e", "#60a5fa"]
+LIGHTS = '<div class="lights" aria-hidden="true">' + "".join(
+    f'<i style="--b:{BULBS[i % 4]};animation-delay:{i * 0.3:.1f}s"></i>' for i in range(12)) + "</div>"
+DOOR_COLOURS = ["#b91c1c", "#15803d", "#a16207", "#1e3a8a", "#b91c1c", "#15803d"]
+
+
 def baubles(t, letters):
     vals = list(t["found"].values())
     out = ""
@@ -132,7 +189,15 @@ def board():
         teams = [dict(t, found=dict(t["found"])) for t in G["teams"].values()]
         first = G["first"]
     teams.sort(key=lambda t: (-points(t), not t["done"], t["name"].lower()))
-    st.markdown('<div class="kicker">Sàbhail an Nollaig!</div><p class="big" style="margin-bottom:14px">Clàr nam Puingean</p>',
+    if first:
+        key = ELF.split('<g class="elfkey">')[0] + "</svg>"          # the key is gone!
+        key = (key.replace('M52 72 l16 6 M98 72 l-16 6', 'M52 76 l16 -6 M98 76 l-16 -6')      # worried eyebrows
+                  .replace('M60 98 Q78 112 94 94', 'M62 104 Q76 92 90 104')                    # frown
+                  .replace('<path d="M90 92 l6 4" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>', ''))
+        elf = f'<div class="elfbox lost"><div class="bubble">Ò, chan eil! Chaill mi an iuchair!</div>{key}</div>'
+    else:
+        elf = f'<div class="elfbox"><div class="bubble">Hì hì hì! Tha an iuchair agam!</div>{ELF}</div>'
+    st.markdown(f'<div class="hdr"><div><div class="kicker">Sàbhail an Nollaig!</div><p class="big">Clàr nam Puingean</p></div>{elf}</div>',
                 unsafe_allow_html=True)
     if first:
         st.markdown(f'<div class="banner">Shàbhail {html.escape(first)} an Nollaig! Nollaig Chridheil!</div>', unsafe_allow_html=True)
@@ -170,7 +235,7 @@ def teacher():
     if c1.button("Reset scores (keep teams)"):
         with G["lock"]:
             for t in G["teams"].values():
-                t.update(found={}, coal=0, freeze_until=0.0, done=False, done_at=None)
+                t.update(found={}, coal=0, freeze_until=0.0, done=False, done_at=None, last_coal=None)
             G["first"] = None
         st.rerun()
     if c2.button("New game (remove all teams)"):
@@ -199,7 +264,7 @@ def countdown(name):
 
 
 def join():
-    st.markdown('<div class="kicker">Sàbhail an Nollaig!</div><p class="big">Mìosachan Aidbheint</p>', unsafe_allow_html=True)
+    st.markdown(LIGHTS + '<div class="kicker">Sàbhail an Nollaig!</div><p class="big" style="margin-bottom:12px">Mìosachan Aidbheint</p>', unsafe_allow_html=True)
     with G["lock"]:
         existing = list(G["teams"])
     with st.form("join"):
@@ -217,7 +282,7 @@ def join():
                 st.warning("Tha cus sgiobaidhean ann. Iarr air an tidsear.")
                 return
             if match is None:
-                G["teams"][name] = {"name": name, "found": {}, "coal": 0, "freeze_until": 0.0, "done": False, "done_at": None}
+                G["teams"][name] = {"name": name, "found": {}, "coal": 0, "freeze_until": 0.0, "done": False, "done_at": None, "last_coal": None}
                 match = name
         st.session_state["team"] = match
         st.query_params["team"] = match
@@ -236,7 +301,7 @@ def team_view():
     t = G["teams"][name]
     frozen = t["freeze_until"] > time.time()
 
-    st.markdown(f'<div style="display:flex;justify-content:space-between;align-items:flex-end;color:#f8fafc">'
+    st.markdown(LIGHTS + f'<div style="display:flex;justify-content:space-between;align-items:flex-end;color:#f8fafc">'
                 f'<div><div style="font-size:13px;font-weight:600;color:#d1fae5">AN SGIOBA AGAD</div><p class="big" style="font-size:30px!important">{html.escape(name)}</p></div>'
                 f'<div style="text-align:right"><span style="font-size:40px;font-weight:800;color:#fcd34d;line-height:1">{points(t)}</span><div style="font-size:13px">puingean</div></div></div>'
                 f'<div class="panel" style="margin:10px 0"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
@@ -257,12 +322,23 @@ def team_view():
     else:
         st.markdown('<div style="color:#f8fafc;font-weight:600;margin-bottom:6px">Tagh doras. Doras ceart = litir. Doras ceàrr = gual!</div>', unsafe_allow_html=True)
 
-    for r in range(0, len(ORDER), 4):
-        cols = st.columns(4)
-        for c, n in zip(cols, ORDER[r:r + 4]):
+    css = "".join(f".st-key-d{n} button{{--c:{DOOR_COLOURS[i % 6]}}}" for i, n in enumerate(ORDER))
+    for n in t["found"]:                                   # open doors: cream, with the letter inside
+        css += (f".st-key-d{n} button{{background:#fffbeb!important;border-color:#fcd34d!important;color:#14532d!important;"
+                f"opacity:1!important;animation:pop .45s ease-out}}"
+                f".st-key-d{n} button::after{{display:none}}"
+                f".st-key-d{n} button::before{{content:'{n}';position:absolute;top:5px;left:9px;font-size:13px;font-weight:600;color:#6b7280}}")
+    if frozen and t.get("last_coal"):                      # the wrong door shows its lump of coal
+        n = t["last_coal"]
+        css += (f".st-key-d{n} button{{background:#111827!important;border-color:#9ca3af!important;opacity:1!important}}"
+                f".st-key-d{n} button p{{visibility:hidden}}"
+                f".st-key-d{n} button::after{{right:24%;top:28%;width:52%;height:44%;margin:0;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;"
+                f"background:#030712;box-shadow:inset 6px 6px 0 #374151}}")
+    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+    with st.container(key="doors"):
+        for n in ORDER:
             got = n in t["found"]
-            if c.button(f"{n} · {t['found'][n]}" if got else str(n), key=f"d{n}", disabled=frozen,
-                        type="primary" if got else "secondary", use_container_width=True):
+            if st.button(t["found"][n] if got else str(n), key=f"d{n}", disabled=frozen, help=f"Doras {n}" if got else None):
                 kind, letter = open_door(name, n)
                 if kind == "letter":
                     st.session_state["msg"] = ("ok", f"Doras {n}: litir {letter}! Sgrìobh i air duilleag na sgioba.")
@@ -283,6 +359,7 @@ def team_view():
 
 
 if view == "board":
+    st.markdown(SNOW_CSS, unsafe_allow_html=True)
     board()
 elif view == "tidsear":
     teacher()
