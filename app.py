@@ -8,6 +8,7 @@ Three views, chosen with ?view= in the address:
 All teams share one in-memory game, so it resets if the app restarts.
 """
 import html
+import random
 import threading
 import time
 import unicodedata
@@ -99,6 +100,40 @@ box-shadow:inset 0 0 0 5px #0000001f,0 5px 0 #00000066;transition:transform .15s
 .st-key-doors button:focus-visible{outline:4px solid #fcd34d;outline-offset:2px}
 .st-key-doors button::after{content:"";position:absolute;right:6px;top:50%;width:7px;height:7px;border-radius:50%;background:#fcd34d;margin-top:-3px;box-shadow:0 1px 0 #00000066}
 .st-key-doors button:disabled{opacity:.5}
+.elf{flex:none;overflow:visible}
+.elf .elfbody{transform-origin:75px 150px;animation:elfsway 2.4s ease-in-out infinite}
+.elf .elfkey{transform-origin:126px 112px;animation:keyswing 1.2s ease-in-out infinite}
+.elfbox.lost .elfbody{animation:elfshake .5s ease-in-out infinite}
+@keyframes elfsway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes keyswing{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}
+@keyframes elfshake{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+.elf.laugh .elfbody{animation:elflaugh .38s ease-in-out infinite}
+@keyframes elflaugh{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+.gual{background:#030712;border:3px solid #9ca3af;border-bottom:0;border-radius:16px 16px 0 0;padding:14px 14px 0;color:#f8fafc;position:relative;overflow:hidden;
+display:flex;align-items:center;justify-content:center;gap:10px;animation:gualin .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes gualin{from{transform:translateY(-30px) scale(.8);opacity:0}}
+.gual .gt{font-size:44px;font-weight:800;line-height:1;animation:gualshake .45s ease-in-out 3}
+@keyframes gualshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.gual .hihi{font-family:'Caveat',cursive;font-size:28px;color:#fcd34d;line-height:1}
+.gual .lump{position:absolute;top:-30px;left:var(--x);width:22px;height:18px;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;background:#1f2937;border:2px solid #6b7280;
+animation:lumpfall var(--d) linear var(--w) infinite}
+@keyframes lumpfall{to{transform:translateY(190px) rotate(300deg)}}
+[data-testid="stElementContainer"]:has(.gual)+[data-testid="stElementContainer"],.stElementContainer:has(.gual)+div{margin-top:-1rem}
+.freeze{border-top:0!important;border-radius:0 0 16px 16px!important;padding-top:4px!important}
+.party{background:#fffbeb;border:4px solid #fcd34d;border-radius:16px;padding:10px 14px;color:#14532d;display:flex;align-items:center;gap:14px}
+.party .ltr{flex:none;width:74px;height:74px;border-radius:50%;background:#fcd34d;border:4px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;
+animation:var(--a) .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes ltrA{0%{transform:scale(0) rotate(-200deg)}100%{transform:scale(1)}}
+@keyframes ltrB{0%{transform:scale(0) rotate(200deg)}100%{transform:scale(1)}}
+.party .pt1{font-size:19px;font-weight:800;line-height:1.15;white-space:nowrap}
+.party .pt2{font-size:14px;font-weight:600}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:999999;overflow:hidden}
+.confetti i{position:absolute;top:-24px;left:var(--x);width:var(--s);height:calc(var(--s)*1.6);background:var(--b);border-radius:2px;opacity:0;
+animation:var(--a) var(--d) cubic-bezier(.2,.6,.4,1) var(--w) 1 forwards}
+.confetti i.r{border-radius:50%;height:var(--s)}
+@keyframes confA{0%{opacity:1;transform:translate(0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),108vh) rotate(var(--r))}}
+@keyframes confB{0%{opacity:1;transform:translate(0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),108vh) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){.elf .elfbody,.elf .elfkey,.gual,.gual .gt,.gual .lump,.party .ltr{animation:none!important}.confetti{display:none}}
 @keyframes pop{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.stApp,.lights i,.st-key-doors button{animation:none!important;transition:none!important}}
 header[data-testid="stHeader"]{background:transparent}
@@ -150,20 +185,47 @@ ELF = """<svg viewBox="0 0 150 150" width="104" height="104" role="img" aria-lab
 <g fill="none" stroke="#fcd34d" stroke-width="6" stroke-linecap="round"><circle cx="126" cy="128" r="7"/><path d="M126 135 v14 M126 143 h7 M126 149 h5"/></g>
 </g></svg>"""
 
+
+
+def elf_svg(mood="smirk", size=104, key=True):
+    svg = ELF if key else ELF.split('<g class="elfkey">')[0] + "</svg>"
+    svg = svg.replace('width="104" height="104"', f'width="{size}" height="{size}"')
+    wink = '<path d="M90 92 l6 4" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>'
+    if mood == "sad":
+        svg = (svg.replace('M52 72 l16 6 M98 72 l-16 6', 'M52 76 l16 -6 M98 76 l-16 -6')
+                  .replace('M60 98 Q78 112 94 94', 'M62 104 Q76 92 90 104').replace(wink, ''))
+    elif mood == "laugh":
+        svg = (svg.replace('class="elf"', 'class="elf laugh"')
+                  .replace('<circle cx="62" cy="84" r="4.5" fill="#052e16"/><circle cx="88" cy="84" r="4.5" fill="#052e16"/>',
+                           '<path d="M56 86 q6 -8 12 0 M82 86 q6 -8 12 0" fill="none" stroke="#052e16" stroke-width="4" stroke-linecap="round"/>')
+                  .replace('<path d="M60 98 Q78 112 94 94" fill="none" stroke="#052e16" stroke-width="3.5" stroke-linecap="round"/>',
+                           '<path d="M59 96 Q77 122 95 96 Z" fill="#7f1d1d" stroke="#052e16" stroke-width="3" stroke-linejoin="round"/>')
+                  .replace(wink, ''))
+    return svg
+
+
+def confetti(seed, pieces=46, variant="A"):
+    rnd = random.Random(seed)
+    cols = ["#ef4444", "#fcd34d", "#22c55e", "#60a5fa", "#f8fafc", "#f472b6"]
+    bits = "".join(
+        f'<i class="{"r" if rnd.random() < .3 else ""}" style="--x:{rnd.uniform(0, 100):.1f}%;--s:{rnd.randint(7, 13)}px;--b:{rnd.choice(cols)};'
+        f'--d:{rnd.uniform(1.6, 3.2):.2f}s;--w:{rnd.uniform(0, .6):.2f}s;--dx:{rnd.randint(-90, 90)}px;--r:{rnd.randint(300, 900)}deg;--a:conf{variant}"></i>'
+        for _ in range(pieces))
+    return f'<div class="confetti" aria-hidden="true">{bits}</div>'
+
+
+GUAL = ('<div class="gual" role="alert">' + "".join(
+    f'<span class="lump" style="--x:{x}%;--d:{d}s;--w:{w}s"></span>' for x, d, w in
+    [(6, 1.9, 0), (22, 2.4, .7), (78, 2.1, .3), (92, 2.6, 1.1), (50, 2.9, 1.5)])
+    + elf_svg("laugh", 92, key=False)
+    + '<div><div class="gt">Gual!</div><div class="hihi">Hì hì hì!</div></div></div>')
+
 SNOW_CSS = """<style>
 [data-testid="stMainBlockContainer"],.block-container{max-width:1400px!important;padding:1.1rem 2.5rem 1rem!important}
 .hdr{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
 .elfbox{display:flex;align-items:center;gap:6px}
 .bubble{background:#fff;color:#14532d;border-radius:18px;padding:10px 18px;font-size:22px;font-weight:700;position:relative;margin-right:10px}
 .bubble::after{content:"";position:absolute;right:-12px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:14px solid #fff;border-right:0}
-.elf{flex:none;overflow:visible}
-.elf .elfbody{transform-origin:75px 150px;animation:elfsway 2.4s ease-in-out infinite}
-.elf .elfkey{transform-origin:126px 112px;animation:keyswing 1.2s ease-in-out infinite}
-.elfbox.lost .elfbody{animation:elfshake .5s ease-in-out infinite}
-@keyframes elfsway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
-@keyframes keyswing{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}
-@keyframes elfshake{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
-@media (prefers-reduced-motion:reduce){.elf .elfbody,.elf .elfkey{animation:none!important}}
 </style>"""
 
 
@@ -190,10 +252,7 @@ def board():
         first = G["first"]
     teams.sort(key=lambda t: (-points(t), not t["done"], t["name"].lower()))
     if first:
-        key = ELF.split('<g class="elfkey">')[0] + "</svg>"          # the key is gone!
-        key = (key.replace('M52 72 l16 6 M98 72 l-16 6', 'M52 76 l16 -6 M98 76 l-16 -6')      # worried eyebrows
-                  .replace('M60 98 Q78 112 94 94', 'M62 104 Q76 92 90 104')                    # frown
-                  .replace('<path d="M90 92 l6 4" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>', ''))
+        key = elf_svg("sad", key=False)                              # the key is gone!
         elf = f'<div class="elfbox lost"><div class="bubble">Ò, chan eil! Chaill mi an iuchair!</div>{key}</div>'
     else:
         elf = f'<div class="elfbox"><div class="bubble">Hì hì hì! Tha an iuchair agam!</div>{ELF}</div>'
@@ -258,8 +317,7 @@ def countdown(name):
     left = int(G["teams"][name]["freeze_until"] - time.time() + 0.999)
     if left <= 0:
         st.rerun()
-    st.markdown(f'<div class="freeze"><div style="font-size:40px;font-weight:800">Gual!</div>'
-                f'<div>Doras ceàrr. Fuirich…</div><div class="n">{left}</div>'
+    st.markdown(f'<div class="freeze"><div>Doras ceàrr. Fuirich…</div><div class="n">{left}</div>'
                 f'<div>Thoir sùil air an obair agad a-rithist.</div></div>', unsafe_allow_html=True)
 
 
@@ -311,14 +369,23 @@ def team_view():
     if t["done"]:
         st.markdown('<div class="banner">Nollaig Chridheil! Shàbhail thu an Nollaig!<br>Lorg an iuchair fon CHRAOIBH!</div>', unsafe_allow_html=True)
         if st.session_state.pop("celebrate", False):
-            st.snow()
+            st.markdown(confetti("final", pieces=90), unsafe_allow_html=True)
+            st.balloons()
         return
 
     msg = st.session_state.pop("msg", None)
     if frozen:
+        st.markdown(GUAL, unsafe_allow_html=True)
         countdown(name)
+    elif msg and msg[0] == "ok":
+        n, letter = msg[1]
+        v = "AB"[len(t["found"]) % 2]                      # a new animation name makes the party play again
+        st.markdown(f'<div class="party" role="status"><div class="ltr" style="--a:ltr{v}">{letter}</div>'
+                    f'<div style="flex:1"><div class="pt1">Doras {n}: litir {letter}!</div>'
+                    f'<div class="pt2">Sgrìobh i air duilleag na sgioba.</div></div>{elf_svg("sad", 54, key=False)}</div>'
+                    + confetti(n, variant=v), unsafe_allow_html=True)
     elif msg:
-        (st.success if msg[0] == "ok" else st.info)(msg[1])
+        st.info(msg[1])
     else:
         st.markdown('<div style="color:#f8fafc;font-weight:600;margin-bottom:6px">Tagh doras. Doras ceart = litir. Doras ceàrr = gual!</div>', unsafe_allow_html=True)
 
@@ -341,7 +408,7 @@ def team_view():
             if st.button(t["found"][n] if got else str(n), key=f"d{n}", disabled=frozen, help=f"Doras {n}" if got else None):
                 kind, letter = open_door(name, n)
                 if kind == "letter":
-                    st.session_state["msg"] = ("ok", f"Doras {n}: litir {letter}! Sgrìobh i air duilleag na sgioba.")
+                    st.session_state["msg"] = ("ok", (n, letter))
                 elif kind == "again":
                     st.session_state["msg"] = ("info", f"Tha doras {n} agad mu thràth: litir {letter}.")
                 st.rerun()
