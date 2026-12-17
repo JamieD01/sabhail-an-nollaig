@@ -59,6 +59,6 @@ def test_finish_board_teacher():
     assert "STAMPA" in page(te)
     next(x for x in te.button if x.key == "bonus+Na Rionnagan").click().run()   # Dùbhlan +5
     assert not te.exception, te.exception
-    at.run(); assert pts(at) == 75
+    assert "Na Rionnagan** · 75 points" in page(te) and "Dùbhlan 1" in page(te)
     next(x for x in te.button if x.label.startswith("Reset scores")).click().run()
     b.run(); assert "Lorg Na Rionnagan" not in page(b) and "Na Rionnagan" in page(b)
