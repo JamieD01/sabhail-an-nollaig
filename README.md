@@ -1,7 +1,12 @@
-# Sàbhail an Nollaig! 🎄
+# Am Post Nollaig ✉️
 
-Advent-calendar door checker and live leaderboard for the S1 Body Systems
-(Siostaman na Bodhaige) Christmas escape room.
+Door checker and live leaderboard for the S2 Gàidhlig Christmas escape room
+(Am Post Nollaig, 18 Dec 2026). This branch (`am-post-nollaig`) is a copy of the
+S1 *Sàbhail an Nollaig!* app on `main`, with new doors, final word and wording.
+
+Doors: station 1 → 12 (S), 2 → 10 (T), 3 → 7 (A), 4 → 4 (M), 5 → 11 (P),
+6 → 13 (A). Final word **STAMPA** (STAMPAICHEAN also accepted).
+The teacher page has a **+5 Dùbhlan** button for each team.
 
 ## The three pages
 
@@ -15,7 +20,8 @@ Advent-calendar door checker and live leaderboard for the S1 Body Systems
 
 - Correct door: **+10** and the letter appears
 - Wrong door: a lump of coal, **−2**, and a 20-second freeze for that team
-- First team to open the lock with the final word: **+10**
+- Dùbhlan finished (teacher button): **+5**
+- First team to enter the final word: **+10**
 
 ## Before the lesson
 
@@ -42,4 +48,4 @@ Tests: `pip install pytest && pytest -q`
 ## Deploy
 
 On [share.streamlit.io](https://share.streamlit.io): **Create app** → pick this
-repo, branch `main`, file `app.py`.
+repo, branch `am-post-nollaig`, file `app.py`. (The S1 app stays on `main`.)

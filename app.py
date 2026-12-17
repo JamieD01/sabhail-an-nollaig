@@ -1,4 +1,5 @@
-"""Sàbhail an Nollaig! – advent calendar door checker and leaderboard.
+"""Am Post Nollaig – S2 escape room door checker and leaderboard
+(a copy of the S1 "Sàbhail an Nollaig!" app with new doors, word and wording).
 
 Three views, chosen with ?view= in the address:
   (none)        team device: pick a team, open doors, enter the final word
@@ -16,17 +17,18 @@ import unicodedata
 import streamlit as st
 
 # ---------------------------------------------------------------- game data
-DOORS = {19: "B", 22: "A", 10: "H", 5: "C", 21: "O", 15: "R"}  # door -> letter
-STATION = {19: 1, 22: 2, 10: 3, 5: 4, 21: 5, 15: 6}
+DOORS = {12: "S", 10: "T", 7: "A", 4: "M", 11: "P", 13: "A"}  # door -> letter
+STATION = {12: 1, 10: 2, 7: 3, 4: 4, 11: 5, 13: 6}
 ORDER = [8, 21, 3, 15, 12, 24, 5, 17, 10, 1, 19, 14, 22, 6, 13, 9, 2, 20, 11, 4, 18, 23, 7, 16]
-WORDS = {"CRAOBH", "CRAOIBH", "FONCHRAOIBH", "ACHRAOBH", "CRAOBHNANOLLAIGE"}
+WORDS = {"STAMPA", "STAMPAICHEAN", "STAMPAN"}
+P_BONUS = 5  # teacher button: a finished Dùbhlan
 P_LETTER, P_COAL, P_FIRST = 10, 2, 10
 FREEZE_SECONDS = 20
 MAX_TEAMS = 8
 DEFAULT_PIN = "2512"
 
 view = st.query_params.get("view", "")
-st.set_page_config(page_title="Sàbhail an Nollaig!", page_icon="🎄",
+st.set_page_config(page_title="Am Post Nollaig", page_icon="✉️",
                    layout="wide" if view == "board" else "centered")
 
 
@@ -39,7 +41,8 @@ G = game()
 
 
 def points(t):
-    return P_LETTER * len(t["found"]) - P_COAL * t["coal"] + (P_FIRST if G["first"] == t["name"] else 0)
+    return (P_LETTER * len(t["found"]) - P_COAL * t["coal"] + P_BONUS * t.get("bonus", 0)
+            + (P_FIRST if G["first"] == t["name"] else 0))
 
 
 def clean_name(raw):
@@ -84,7 +87,7 @@ st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&family=Caveat:wght@700&display=swap');
 html, body, .stApp, .stApp p, .stApp label, .stApp button, .stApp input {font-family:'Lexend',sans-serif}
-.stApp{background-color:#0b2a1c;background-image:radial-gradient(circle,#ffffff 3px,transparent 4px),radial-gradient(circle,#ffffffcc 2px,transparent 3px),radial-gradient(circle,#ffffff88 1.2px,transparent 2px);
+.stApp{background-color:#1e3a5f;background-image:radial-gradient(circle,#ffffff 3px,transparent 4px),radial-gradient(circle,#ffffffcc 2px,transparent 3px),radial-gradient(circle,#ffffff88 1.2px,transparent 2px);
 background-size:260px 260px,150px 150px,80px 80px;animation:snow 14s linear infinite}
 @keyframes snow{from{background-position:0 0,40px 30px,20px 50px}to{background-position:130px 260px,-35px 330px,20px 290px}}
 .lights{display:flex;justify-content:space-between;border-top:2px solid #ffffff66;margin:0 0 12px;padding:0 8px}
@@ -236,12 +239,12 @@ DOOR_COLOURS = ["#b91c1c", "#15803d", "#a16207", "#1e3a8a", "#b91c1c", "#15803d"
 
 
 def baubles(t, letters):
-    vals = list(t["found"].values())
+    """One slot per station, in station order, so the letters spell the word."""
     out = ""
-    for i in range(len(DOORS)):
-        on = i < len(vals)
-        out += f'<span class="bb{" on" if on else ""}">{vals[i] if on and letters else ""}</span>'
-    return f'<div style="display:flex;gap:9px;flex-wrap:wrap" role="img" aria-label="{len(vals)} de 6 litrichean">{out}</div>'
+    for d in sorted(DOORS, key=STATION.get):
+        on = d in t["found"]
+        out += f'<span class="bb{" on" if on else ""}">{DOORS[d] if on and letters else ""}</span>'
+    return f'<div style="display:flex;gap:9px;flex-wrap:wrap" role="img" aria-label="{len(t["found"])} de 6 litrichean">{out}</div>'
 
 
 # ---------------------------------------------------------------- leaderboard
@@ -253,13 +256,13 @@ def board():
     teams.sort(key=lambda t: (-points(t), not t["done"], t["name"].lower()))
     if first:
         key = elf_svg("sad", key=False)                              # the key is gone!
-        elf = f'<div class="elfbox lost"><div class="bubble">Ò, chan eil! Chaill mi an iuchair!</div>{key}</div>'
+        elf = f'<div class="elfbox lost"><div class="bubble">Ò, chan eil! Lorg iad am baga-puist!</div>{key}</div>'
     else:
-        elf = f'<div class="elfbox"><div class="bubble">Hì hì hì! Tha an iuchair agam!</div>{ELF}</div>'
-    st.markdown(f'<div class="hdr"><div><div class="kicker">Sàbhail an Nollaig!</div><p class="big">Clàr nam Puingean</p></div>{elf}</div>',
+        elf = f'<div class="elfbox"><div class="bubble">Hì hì hì! Cha lorg sibh am baga-puist!</div>{ELF}</div>'
+    st.markdown(f'<div class="hdr"><div><div class="kicker">Am Post Nollaig</div><p class="big">Clàr nam Puingean</p></div>{elf}</div>',
                 unsafe_allow_html=True)
     if first:
-        st.markdown(f'<div class="banner">Shàbhail {html.escape(first)} an Nollaig! Nollaig Chridheil!</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="banner">Lorg {html.escape(first)} am baga-puist! Nollaig Chridheil!</div>', unsafe_allow_html=True)
     if not teams:
         st.markdown('<div class="panel" style="font-size:24px">A’ feitheamh ri sgiobaidhean…</div>', unsafe_allow_html=True)
         return
@@ -273,7 +276,7 @@ def board():
                  f'<div class="pt">{points(t)}<small>puingean</small></div></li>')
     st.markdown(f'<ol class="lb">{rows}</ol>'
                 f'<div class="keyline"><span>Litir cheart = <b>+{P_LETTER}</b></span><span>Gual = <b>−{P_COAL}</b></span>'
-                f'<span>A’ chiad sgioba a dh’fhosglas a’ ghlas = <b>+{P_FIRST}</b></span></div>', unsafe_allow_html=True)
+                f'<span>Dùbhlan = <b>+{P_BONUS}</b></span><span>A’ chiad sgioba a lorgas am baga-puist = <b>+{P_FIRST}</b></span></div>', unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- teacher
@@ -284,17 +287,27 @@ def teacher():
         st.info("Enter the teacher PIN to see answers and reset the game.")
         return
     st.write("Team devices: open the app address. Projector: add `?view=board` to the address.")
-    st.write("Answers: " + " · ".join(f"Station {STATION[d]} → door {d} → {L}" for d, L in sorted(DOORS.items(), key=lambda x: STATION[x[0]])) + " · word CRAOBH")
+    st.write("Answers: " + " · ".join(f"Station {STATION[d]} → door {d} → {L}" for d, L in sorted(DOORS.items(), key=lambda x: STATION[x[0]])) + " · word STAMPA (also STAMPAICHEAN) · post bag in the cupboard")
     with G["lock"]:
         teams = [dict(t, found=dict(t["found"])) for t in G["teams"].values()]
     for t in teams:
         st.write(f"**{t['name']}** · {points(t)} points · stations solved: "
-                 f"{sorted(STATION[d] for d in t['found']) or 'none'} · coal {t['coal']} · {'finished' if t['done'] else 'playing'}")
+                 f"{sorted(STATION[d] for d in t['found']) or 'none'} · coal {t['coal']} · Dùbhlan {t.get('bonus', 0)} · "
+                 f"{'finished' if t['done'] else 'playing'}")
+        b1, b2 = st.columns(2)
+        if b1.button(f"+{P_BONUS} Dùbhlan", key=f"bonus+{t['name']}"):
+            with G["lock"]:
+                G["teams"][t["name"]]["bonus"] = G["teams"][t["name"]].get("bonus", 0) + 1
+            st.rerun()
+        if b2.button("Undo Dùbhlan", key=f"bonus-{t['name']}", disabled=not t.get("bonus")):
+            with G["lock"]:
+                G["teams"][t["name"]]["bonus"] = max(0, G["teams"][t["name"]].get("bonus", 0) - 1)
+            st.rerun()
     c1, c2 = st.columns(2)
     if c1.button("Reset scores (keep teams)"):
         with G["lock"]:
             for t in G["teams"].values():
-                t.update(found={}, coal=0, freeze_until=0.0, done=False, done_at=None, last_coal=None)
+                t.update(found={}, coal=0, bonus=0, freeze_until=0.0, done=False, done_at=None, last_coal=None)
             G["first"] = None
         st.rerun()
     if c2.button("New game (remove all teams)"):
@@ -322,7 +335,7 @@ def countdown(name):
 
 
 def join():
-    st.markdown(LIGHTS + '<div class="kicker">Sàbhail an Nollaig!</div><p class="big" style="margin-bottom:12px">Mìosachan Aidbheint</p>', unsafe_allow_html=True)
+    st.markdown(LIGHTS + '<div class="kicker">Am Post Nollaig</div><p class="big" style="margin-bottom:12px">Seòmar a’ Phuist</p>', unsafe_allow_html=True)
     with G["lock"]:
         existing = list(G["teams"])
     with st.form("join"):
@@ -340,7 +353,7 @@ def join():
                 st.warning("Tha cus sgiobaidhean ann. Iarr air an tidsear.")
                 return
             if match is None:
-                G["teams"][name] = {"name": name, "found": {}, "coal": 0, "freeze_until": 0.0, "done": False, "done_at": None, "last_coal": None}
+                G["teams"][name] = {"name": name, "found": {}, "coal": 0, "bonus": 0, "freeze_until": 0.0, "done": False, "done_at": None, "last_coal": None}
                 match = name
         st.session_state["team"] = match
         st.query_params["team"] = match
@@ -367,7 +380,7 @@ def team_view():
                 f'{baubles(t, letters=True)}</div>', unsafe_allow_html=True)
 
     if t["done"]:
-        st.markdown('<div class="banner">Nollaig Chridheil! Shàbhail thu an Nollaig!<br>Lorg an iuchair fon CHRAOIBH!</div>', unsafe_allow_html=True)
+        st.markdown('<div class="banner">Nollaig Chridheil! Lorg sibh am facal!<br>Tha am baga-puist anns a’ PHREAS!</div>', unsafe_allow_html=True)
         if st.session_state.pop("celebrate", False):
             st.markdown(confetti("final", pieces=90), unsafe_allow_html=True)
             st.balloons()
@@ -382,7 +395,7 @@ def team_view():
         v = "AB"[len(t["found"]) % 2]                      # a new animation name makes the party play again
         st.markdown(f'<div class="party" role="status"><div class="ltr" style="--a:ltr{v}">{letter}</div>'
                     f'<div style="flex:1"><div class="pt1">Doras {n}: litir {letter}!</div>'
-                    f'<div class="pt2">Sgrìobh i air duilleag na sgioba.</div></div>{elf_svg("sad", 54, key=False)}</div>'
+                    f'<div class="pt2">Sgrìobh i air an duilleag-fhreagairt.</div></div>{elf_svg("sad", 54, key=False)}</div>'
                     + confetti(n, variant=v), unsafe_allow_html=True)
     elif msg:
         st.info(msg[1])
@@ -415,8 +428,8 @@ def team_view():
 
     ready = len(t["found"]) == len(DOORS)
     with st.form("word"):
-        raw = st.text_input("Càit a bheil an iuchair?" if ready else "Lorg na sia litrichean an toiseach.", max_chars=20, disabled=not ready)
-        if st.form_submit_button("Fosgail", disabled=not ready or frozen):
+        raw = st.text_input("Dè am facal dìomhair?" if ready else "Lorg na sia litrichean an toiseach.", max_chars=20, disabled=not ready)
+        if st.form_submit_button("Seall", disabled=not ready or frozen):
             if try_word(name, raw):
                 st.session_state["celebrate"] = True
                 st.rerun()
